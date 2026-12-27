@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this solution, please cite it as below."
+title: "Fixed-Time Obstructions and Sharp Geometric Criteria for Noisy Analog Simulation of Many-Body Steady States (PC-6855)"
+authors:
+  - family-names: Chen
+    given-names: Bo
+    affiliation: University of Hong Kong
+date-released: 2026-12-27

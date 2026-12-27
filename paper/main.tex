@@ -1,0 +1,421 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}]{hyperref}
+\title{Fixed-Time Obstructions and Sharp Geometric Criteria for Noisy Analog Simulation of Many-Body Steady States (PC-6855)}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve PC-6855 for geometrically local exchange-and-reset Lindbladians in arbitrary spatial dimension $d$. First, we establish an exact fixed-time obstruction for damped-ancilla analog simulators under static local noise: even when all bulk rates are independent of system size and the target has a unique faithful product stationary state, a single static coherent perturbation keeps the readout spin unbiased at every simulation time (and a primitive isotropic Heisenberg chain realizes this obstruction from any computational-basis product state using only system-bond Hamiltonian errors). Second, we prove a necessary and sufficient geometric criterion in dimensions $d=1, 2$ and an all-dimensional sharp quantitative criterion governed by the discounted survival lifetime $h_o(\eta) = \eta \int_0^\infty e^{-\eta t} (e^{tQ}\mathbf{1})_o\,dt$, including static-error lower bounds in the bounded-lifetime regime. All exact axial-charge, rotated-readout, vacuum, and finite-lattice survival identities are verified numerically by an independent Python script.
+\end{abstract}
+\section*{1. Boundary Reset and Exchange: Fixed-Time Obstruction and Geometric Criterion}
+
+For PC-006855 we give a class with an exact obstruction at every readout time. We also give a necessary and sufficient geometric condition in dimensions one and two. The obstruction holds for the physical simulator with damped qubits, starting from a fixed product of maximally mixed system qubits and vacuum ancillas. A single static coherent perturbation makes the measured spin unbiased at every time. All target rates in the bulk can be independent of system size.
+
+\subsection*{1. Setting and result}
+
+Take any finite connected nearest-neighbor subgraph of \(\mathbb Z^d\), with boundary or interior resets on a nonempty subset \(P\). At rate \(a_{ij}\in[a_*,1]\), \(a_*>0\), swap the qubits at the ends of each edge \(ij\). At rate \(b_i\in[b_*,1]\), \(b_*>0\), replace the qubit at \(i\in P\) by
+\[
+       \sigma_i=(I+m_i Z)/2,\qquad 0<m_*\le m_i\le m^*<1.
+\]
+Write \(b_i=0\) outside \(P\), and set \(b_i m_i=0\) there. The jumps are
+\[
+    l_{ij}=\sqrt{a_{ij}}\,S_{ij},\qquad
+    l_{i,uv}=\sqrt{b_i\langle u|\sigma_i|u\rangle}\,|u\rangle_i\langle v|,
+                    \quad u,v\in\{0,1\},
+\]
+where \(S\) is SWAP. There is no target Hamiltonian. We measure \(Z_o\) at a designated single vertex. The graphs may all be rooted at the same origin. Put \(D=\operatorname{dist}_{\rm graph}(o,P)\).
+
+Use the simulator of Kashyap et al., arXiv:2404.11081v2, equations (2) and (5). In physical time its generator on states is
+\[
+ {\cal G}_{\omega,\delta}
+   =4\sum_j {\cal D}_{s_j}
+     -i\omega\left[\sum_j(l_j s_j^\dagger+l_j^\dagger s_j),\,\cdot\,\right]
+     +\delta{\cal N},\qquad s_j=|0\rangle_j\langle1|.
+\]
+The ancillas start in vacuum. The local terms of \({\cal N}\) have diamond norm at most one, bounded support and bounded incidence, and can act on system and ancillas. The upper bound also allows time-dependent noise of this type. We consider the bias of a direct measurement of the local observable, as in the question. No claim about estimating it by solving the target equations on a classical computer is intended.
+
+\textbf{Theorem.} Each target has a unique faithful stationary state with measured value \(m(o)\in[m_*,m^*]\). For any family of these models in \(d=1,2\), the following properties are equivalent.
+
+\begin{itemize}
+\item The distances \(D\) are uniformly bounded.
+\item \(Z_o\) relaxes under the target with an envelope tending to zero uniformly in system size and initial state.
+\item The noisy simulator can estimate \(m(o)\) at a deterministic preassigned physical time with worst-case bias tending to zero uniformly in system size. This holds from all initial system states. For necessity it suffices to require the guarantee from the maximally mixed system state.
+\end{itemize}
+
+For the negative direction the simulator coupling can depend on the size and noise level with any finite size-uniform upper bound at each fixed \(\delta>0\). This includes the usual weak-coupling regime \(0<\omega\le1\). The time may depend on the size and be arbitrarily long. In the unbounded-distance case, properties 2 and 3 both fail in \textbf{every} dimension. The bias in property 3 can be at least \(m_*\) at all physical times, even for a randomly sampled time or a time average.
+
+For the positive direction choose
+\[
+                  \omega=\delta^{1/4},\qquad t_{\rm phys}=\delta^{-1},
+                       \qquad 0<\delta\le1.
+\]
+The bias is \(O(\delta^{1/4})\) in one dimension and \(O(1/\log(2/\delta))\) in dimension two, with computable constants. Section 4 gives an explicit finite-graph bound in any dimension.
+
+When all \(m_i=m\), the targets are reversible with real spectrum under the stationary inner product. On a chain with one reset, both conclusions of the criterion occur for this same family of generators, according to the distance of the observation site from the reset. The gap tends to zero even for a family with certified fixed-time readout.
+
+\subsection*{2. Target and exact obstruction}
+
+Use independent Poisson clocks for the swaps and resets. By tracking a label backward from a given site, its state is inherited from the initial system only if its path sees no reset. The path is a continuous-time random walk with symmetric rates \(a_{ij}\), killed at rates \(b_i\). Set
+\[
+    (Q f)_i=\sum_{j\sim i}a_{ij}(f_j-f_i)-b_i f_i,\qquad
+    s_i(T)=(e^{TQ}\mathbf{1})_i .
+\]
+Here \(s_i(T)\) denotes survival, distinct from the ancilla lowering operators. For every finite graph \(Q\) is strictly negative definite by its quadratic form. At time \(T\) the probability that any output label still depends on the input is at most \(\sum_i s_i(T)\), tending to zero. On the complementary event the conditional channel prepares a product of the reset states, regardless of any initial entanglement. Thus the limiting state exists, is unique and lies in the convex hull of such product states. It is faithful. The single-site stationary spin \(m(i)\) is the mean of \(m_j\) at the killing vertex, and \(Qm(\cdot)+(b_jm_j)_j=0\).
+
+If the reset states coincide, their common product is stationary. Each swap conjugation and each adjoint replacement map is self-adjoint for the inner product \(\operatorname{Tr}(\sigma^{\otimes n} A^\dagger B)\), by invariance and the product factorization. The gap is exactly the smallest eigenvalue of \(-Q\). The centered magnetizations span an invariant subspace with matrix \(Q\). The coupling bound above gives trace distance at most \(2\sum_i s_i(T)\) for arbitrary inputs, excluding a slower exponential rate in any mode. For a chain of \(n\) sites with one reset of rate one, the constant test vector already bounds this gap by \(1/n\).
+
+The target spin vector obeys \(\dot z=Qz+(b_jm_j)_j\). Its error is at most \(2s_o(T)\). From the maximally mixed state it is at least \(m_*s_o(T)\), since the initial spin vector is zero. At fixed \(T\) reaching a reset takes at least \(D\) steps, and the number of jumps is dominated by a Poisson variable of mean \(2dT\). This excludes any uniform envelope when the distances are unbounded.
+
+We now work directly with the physical generator. Fix a graph with \(D>0\). Let
+\[
+ \theta_i=\frac{\pi}{2}\min\{\operatorname{dist}_{\rm graph}(i,P)/D,1\},
+ \qquad R_i=\exp(-i\theta_i Y/2),\qquad {\cal U}=\bigotimes_i R_i .
+\]
+Conjugate the entire clean simulator by \({\cal U}\) on the system only. The reset couplings and ancilla damping are unchanged. The edge interaction
+\(\omega\sqrt{a_{ij}}S_{ij} X_{ij}^{\rm anc}\) changes by a Hermitian operator of norm at most \(\omega|\theta_i-\theta_j|\). Indeed the same rotation at both ends commutes with the swap. Conjugating by the remaining relative rotation changes a norm-one operator by at most twice the distance of that rotation from identity. Thus the change of the generator on each edge has diamond norm bounded by
+\[
+                            \pi\omega/D.                              \tag{1}
+\]
+It is exactly an allowed coherent error when \(D\ge\pi\omega/\delta\). If one imposes a bound on the sum of strengths incident on each site, increase the required distance by the maximum incidence. On a chain with one reset at the end opposite the readout, the angle increment is constant. All perturbed edges then use the same local coupling change.
+
+From the maximally mixed initial system, the clean reduced system state commutes with joint \(Z\)-rotations at all times. In fact each edge coupling is invariant. For each reset matrix unit the system rotation gives a phase. Assign the opposite phase to \(s_j^\dagger\) by a rotation of its individual ancilla. This preserves both damping and the initial vacuum, proving the symmetry. In particular all clean transverse spin means vanish.
+
+The mixed input is also invariant under \({\cal U}\). Consequently the noisy trajectory is precisely the clean one conjugated by \({\cal U}\). At \(o\) this turns \(Z\) into a transverse observable, so
+\[
+              \langle Z_o\rangle_{\rm noisy}(t_{\rm phys})=0
+                    \quad\text{for every }t_{\rm phys}\ge0 .
+\]
+The output distribution on each fresh trial is a fair coin. This proves the obstruction, without invoking approach to a noisy stationary state or taking the weak-coupling limit. In particular, for every fixed noise budget and any size-uniform finite coupling bound, any family with unbounded \(D\) contains instances admitting this static perturbation. No uniform vanishing readout bias is possible.
+
+The same rotation argument applies to other bulk interactions invariant under simultaneous spin rotations on each interaction support, provided the clean dynamics has the stated axial symmetry, the reset region stays fixed by the rotations, and the ideal readout stays separated from zero. A bounded-diameter term changes by \(O(1/D)\) times its strength, by factoring out a common rotation on its support.
+
+\subsection*{3. A local equation for the noisy measured spins}
+
+For the positive result the observable evolves for a prescribed time without sampling an intermediate time. We use the local third-order correction in the proof of Kuang, Commons issue 6462, v1 README. That result uses an integrated expectation of a bounded local primitive. Here we apply the correction to the individual spins, whose equations close on a killed random walk. We give the proof to keep the time and error estimates explicit.
+
+Write \({\cal G}^*=R+\omega V+\delta{\cal N}^*\) in Heisenberg form. For the observable \(B=Z_i\) lifted by identities define
+\[
+ U=-R^{-1}VB,\qquad W=-R^{-1}(1-P_0)VU,\qquad Z'=-R^{-1}VW,\qquad
+ A_i=B+\omega U+\omega^2 W+\omega^3 Z'.
+\]
+Here \(P_0\) evaluates all ancillas in vacuum and tensors back the identity, and \(R^{-1}\) acts on the complementary space. Conjugation by the product of the ancilla \(Z\)'s gives odd parity to \(VB,VW\), so both inverse arguments have zero vacuum projection. Each individual off-diagonal ancilla factor has eigenvalue \(-2\) under \(R\), hence \(U=VB/2\). The identity \(P_0VU={\cal L}^*B\) follows by expanding the double commutator. Mixed ancillas give zero, and the vacuum block for one ancilla is \(l^\dagger B l-\{l^\dagger l,B\}/2\). Therefore
+\[
+ {\cal G}^* A_i=\omega^2{\cal L}^* Z_i+\omega^4 VZ'+\delta{\cal N}^* A_i .
+                                                                        \tag{2}
+\]
+The symbol \(Z'\) denotes a correction, not a derivative.
+
+Here are explicit norm constants. Take \(b\ge1\) bounding term support size for \(V,{\cal N}^*\), and \(q\ge1\) bounding the incidence for each sum on the augmented graph. Each term has completely bounded norm at most two and vanishes on identity. A sum of terms of support size at most \(s_*=1+4b\) incurs a factor at most \(D_0=2s_*q\) per application, in the sum of constituent norms. Each new term gains at most \(b\) sites. On each ancilla the expansion in \(I,s,s^\dagger,|1\rangle\langle1|\) uses coefficient maps of norm at most two by extracting blocks and taking a difference. These four operators are eigenvectors with eigenvalues \(0,-2,-2,-4\). On products, discard the zero mode and divide by the summed eigenvalues. Hence \(J_0=8^{s_*}\) bounds \(R^{-1}(1-P_0)\) without enlarging support. The four local applications in (2) fit inside \(s_*\). Use
+\[
+ u=D_0/2,\quad w=J_0D_0u,\quad z=J_0D_0w,\quad f=1+u+w+z.
+\]
+These bound the summed norms of \(U,W,Z',A_i\) for \(\omega\le1\).
+
+Now take \(\omega=\delta^{1/4}\), \(\eta=\omega^2=\sqrt\delta\). At physical time \(s=0\) the expectation of \(U\) is zero. At all times
+\[
+     |(\partial_s+2)\langle U\rangle_s|\le D_0u(\omega+\delta).
+\]
+The equation holds almost everywhere for bounded measurable time-dependent noise. Integration gives \(|\langle U\rangle_s|\le D_0u\omega\). Thus \(y_i=\langle A_i\rangle\) differs from the measured \(z_i=\langle Z_i\rangle\) by at most \(C_0\eta\), \(C_0=D_0u+w+z\). At time zero they coincide. In the latter statement \(W,Z'\) also have zero vacuum projection.
+
+In the slow variable \(T=\omega^2s\), (2) and \(\|Q\|_{\infty\to\infty}\le4d+1\) give
+\[
+ \dot y=Q y+(b_j m_j)_j+e(T),\qquad
+ \|e(T)\|_\infty\le C_1\eta,\qquad
+ C_1=D_0(z+f)+(4d+1)C_0 .
+\]
+By variation of constants and positivity of \(e^{TQ}\), for any initial system state
+\[
+ |\langle Z_o\rangle_{T/\omega^2}-m(o)|
+ \le C_0\eta+2s_o(T)+C_1\eta\int_0^T s_o(v)\,dv .                       \tag{3}
+\]
+This estimate uses the noisy dynamics itself, including all ancillas. Its proof has no large-time expansion.
+
+\subsection*{4. From walks to the criterion}
+
+Taking \(T=1/\eta\) in (3) gives the computable bias bound
+\[
+ C_0\eta+\left(\frac{2}{1-e^{-1}}+e C_1\right)h_o,\qquad
+ h=\eta(\eta I-Q)^{-1}\mathbf{1}.                                           \tag{4}
+\]
+Indeed \(h_o=\eta\int_0^\infty e^{-\eta v}s_o(v)dv\) and \(s_o\) decreases. This is an observable-specific bound in any dimension, with the physical readout at \(s=1/\delta\).
+
+Choose one nearest reset \(p\). Suppress every other killing event to get upper bounds. In the lattice cube of radius \(R>D\) centered at \(p\) in the maximum norm, consider the walk stopped at exit or killing at \(p\), whichever occurs first. Use the component containing \(o,p\). Set
+\[
+ L= b_*^{-1}+D/a_*,\qquad
+ H_R=\sum_{k=0}^{R}\frac{1}{2d(2k+1)^{d-1}}.
+\]
+Then
+\[
+ {\mathbb P}_o(\text{exit before killing})\le L/H_R,\qquad
+ {\mathbb{E}}_o(\text{stopped lifetime})\le L(2R+1)^d .                    \tag{5}
+\]
+
+Here are direct network proofs. Use edge conductances \(a_{ij}\), conductance \(b_p\) from \(p\) to ground, and connect exiting edges to a terminal of voltage one. The exit probability is the harmonic voltage, by conditioning on the next jump. If there is no exiting edge it is zero. Otherwise let \(I\) be the current into ground. Each edge current in absolute value is at most \(I\), by summing over a voltage level cut crossing it. A shortest path from \(o\) to \(p\) stays in the cube, so the voltage at \(o\) is at most \(LI\). Every radial cut between radii \(k\) and \(k+1\) carries current \(I\) and has total conductance at most \(2d(2k+1)^{d-1}\). Cauchy--Schwarz on these disjoint sets of edges bounds the total dissipated power below by \(I^2H_R\). The power equals the current \(I\) for unit terminal voltage. This proves the first inequality.
+
+Ground both terminals and inject unit current at \(o\). The voltage vector equals the vector of expected occupation times before stopping, since the stopped generator is symmetric and its negative is the grounded conductance matrix. The maximum voltage is at \(o\). The same level cut argument bounds each edge current by one. The path to ground through \(p\) bounds the maximum by \(L\). Summing over vertices gives the second inequality.
+
+The quantity \(h_o\) in (4) is the probability that an independent exponential clock of rate \(\eta\) rings before killing. Accordingly
+\[
+ h_o\le L\left[H_R^{-1}+\eta(2R+1)^d\right],\qquad
+ s_o(T)\le L\left[H_R^{-1}+(2R+1)^d/T\right].
+\]
+Use (5) and a union bound, in the second case with Markov's inequality. Choose
+\(R=D+1+\lceil\eta^{-1/(2d)}\rceil\), and replace \(\eta\) by \(1/T\) for the target bound. For bounded \(D\), \(H_R\) grows linearly in dimension one and logarithmically in dimension two. This proves the asserted rates and both positive implications. The same argument applies whenever the displayed sum over cut conductances has a uniform divergent lower bound and the exit regions have a known volume bound.
+
+\subsection*{5. Scope}
+
+The obstruction uses the admitted unknown local coherent errors on the actual simulator. It applies to the direct expectation of a specified local spin and any averaging of that expectation over independently chosen times. It does not rule out a different protocol with calibrated control, a classical solution of the target, or noise restricted to a prescribed stochastic mechanism such as single-site depolarization. For the nonuniform negative result no bound on the readout time was imposed. A coupling that grows without bound with system size at fixed physical noise lies outside the criterion, as does a guarantee restricted to one specially chosen polarized initial state.
+
+The criterion with bounded \(D\) is proved for dimensions one and two. In higher dimensions the sufficient condition (4) remains valid and unbounded distance remains an obstruction. A bounded distance by itself need not imply recurrent visits of the target walk to a reset in higher dimensions.
+
+\section*{2. All-Dimensional Criterion and Matching Scales via Discounted Survival Lifetime}
+
+Use the physical model, targets, initial ancillas and notation of PROOF. The noise budget per local term is \(\delta\). Define
+\[
+ h_o(\eta)=\eta\int_0^\infty e^{-\eta t}
+             (e^{tQ}\mathbf{1})_o\,dt,\qquad \eta>0 .
+\]
+In this note the family can have arbitrary reset sets and rates obeying PROOF \S 1, in any fixed dimension. The constants in estimates do not depend on the number of sites, readout vertex, reset sets or time.
+
+\subsection*{1. Bounds}
+
+Suppose \(0<\omega\le\rho\le1\), with \(0<\eta\le1\) such that \(2\rho^2\eta\le\delta\). The physical coupling can depend on the size. Start from the maximally mixed system. Apply \textbf{static, single-site depolarization} at physical rate \(\eta\omega^2\) on each system site. It is allowed since the diamond distance between channels is at most two. At every physical time \(s\), writing \(h=h_o(\eta)\), one has
+\[
+ m(o)-\langle Z_o\rangle_s\ \ge\
+ m_*h-C\left[\rho h+\rho^2
+       \left(1+\sqrt{\frac h\eta \log(2+h/\eta)}\right)\right].       \tag{6}
+\]
+This one-sided bound works also after any common averaging of times. It requires no noise on the ancillas.
+
+Consequences include the following.
+
+\begin{itemize}
+\item Fix any \(A>0\). Allow \(0<\omega\le A\delta^{1/4}\). The following are equivalent in every dimension. The target spin relaxes uniformly. The quantity \(\sup_{\rm family}h_o(\eta)\) tends to zero as \(\eta\downarrow0\). There is a preassigned-time simulator guarantee with bias tending to zero uniformly, under the full bounded local error class. For necessity static single-site depolarization suffices, even allowing common randomization of the readout time.
+\item For the negative implication only, one can even allow \(\omega\le\rho(\delta)\), with \(\rho\ge\delta^{1/4}\) and \(\rho^6\log(2/\delta)=o(\delta)\).
+\item For fixed \(A>0\), on any instances where \(h_o(\sqrt\delta)/\sqrt\delta\to\infty\), the optimal worst-case error is of order \(h_o(\sqrt\delta)\). This includes examples with bounded readout distance and errors of orders \(\delta^{1/4}\) in dimension one, \(1/\log(2/\delta)\) in dimension two, and order one in dimension three and above. Section 5 also covers \(h_o(\sqrt\delta)=O(\sqrt\delta)\) with deterministic times and allowed time-dependent errors.
+\end{itemize}
+
+The coupling restrictions concern this refinement. The coherent obstruction for unbounded readout distance in PROOF \S 2 needs only a size-uniform finite bound at each fixed noise budget.
+
+\subsection*{2. Walk entropy}
+
+Write \(p_i(t)=(e^{tQ})_{oi}\), \(s_o(t)=\sum p_i(t)\) and \(D(t)=\sum_{ij} a_{ij}(p_i-p_j)(\log p_i-\log p_j)\), summing each undirected edge once. For \(t>0\) all entries are positive by connectedness. Differentiation of \(-\sum p_i\log p_i\), followed by integration by parts, gives
+\[
+ \int_0^\infty e^{-\eta t}D(t)\,dt
+ =\int_0^\infty\sum_i(\eta+b_i)e^{-\eta t}p_i(t)\log(1/p_i(t))\,dt
+   -\int_0^\infty\sum_i b_i e^{-\eta t}p_i(t)\,dt .
+\]
+The entropy at zero vanishes by continuity. Work first on a finite graph and pass down to zero time by positivity of the dissipation.
+
+The joint density \(f_i(t)=(\eta+b_i)e^{-\eta t}p_i(t)\) integrates to one. It is the law of the site and time of stopping by killing or a rate-\(\eta\) clock, whichever comes first. Its mean time is \(h/\eta\). Its mean lattice distance from \(o\) is at most \(2dh/\eta\), by integrating the jump intensity of the surviving walk. Put \(L=1+h/\eta\). Compare \(f\) by nonnegativity of relative entropy to the probability density proportional to \(\exp(-(t+|i-o|_1)/L)\) on time and the full lattice. Its normalizing integral is at most \(C_d L^{d+1}\) by geometric summation. Hence
+\[
+ \mathbb{E}_f[-\log f]\le C_d\log(2+h/\eta).
+\]
+Here \(\log(1/p_i)=-\log f_i+\log(\eta+b_i)-\eta t\), with the last two terms at most \(\log 2\) in sum. This proves the same upper bound for integrated dissipation.
+
+Since \((x-y)(\log x-\log y)\ge 2(x-y)^2/(x+y)\), Cauchy--Schwarz, \(\sum_{ij}(p_i+p_j)\le2d\,s_o(t)\) and \(a_{ij}\ge a_*\) imply
+\[
+ \int_0^\infty e^{-\eta t}\sum_{ij}|p_i(t)-p_j(t)|\,dt
+       \le C\sqrt{(h/\eta)\log(2+h/\eta)}.                           \tag{7}
+\]
+Moreover \(\int_0^\infty e^{-\eta t}\sum_{i\in P}p_i(t)dt\le1/b_*\) by the same stopping law. The joint-density comparison retains the dependence on the stopped lifetime. This sharper form was suggested in the independent review.
+
+\subsection*{3. Local cancellation in the corrected equation}
+
+Let \({\cal N}=\sum_i({\cal R}_{i,I/2}-{\rm id})\) with the indicated single-site replacement, so the physical perturbation is \(\eta\omega^2{\cal N}\). Use \(U_i,W_i,Z_i',A_i\) of PROOF \S 3 and write \(z_i=\langle Z_i\rangle\), \(y_i=\langle A_i\rangle\). Those operator formulas hold for any \(\omega\), with size-uniform constants. In particular \(|\langle U_i\rangle|\le C(\omega+\eta\omega^2)\) follows from the scalar damping equation and its zero initial value. Thus
+\[
+ \|z-y\|_\infty\le C\omega^2,\qquad
+ \|{\cal N}^*(A_i-Z_i)\|\le C\omega .
+\]
+In slow time \(T=\omega^2s\), \({\cal N}^*Z_i=-Z_i\). Equation (2) of PROOF becomes
+\[
+ \dot y=(Q-\eta I)y+(b_i m_i)_i
+      +(Q-\eta I)(z-y)
+      +\omega^2(\langle VZ'_i\rangle)_i
+      +\eta(\langle{\cal N}^*(A_i-Z_i)\rangle)_i.                    \tag{8}
+\]
+The input gives \(y(0)=0\).
+
+Two terms need their spatial structure. The \(Q(z-y)\) term is a divergence of antisymmetric edge quantities of magnitude at most \(C\omega^2\), plus pin terms of magnitude at most \(C\omega^2\) at the resets. The same holds for \(\omega^2\langle VZ'_i\rangle\). Indeed \(VZ'_i\) is obtained by applying one common linear map to \(VZ_i\), using the same \(P_0,R^{-1}\) and \(V\) at each stage in PROOF \S 3. The first commutator \(VZ_i\) is the sum of reset terms at \(i\) and edge terms \(V_{ij}Z_i\). On edge \(ij\) one has \(V_{ij}(Z_i+Z_j)=0\) because the swap preserves the total spin. Thus opposite ends give exactly opposite operators after the common linear map. Each individual contribution still has norm bounded by an absolute local constant by the support and norm argument of PROOF \S 3. Other contributions in the last two error groups of (8), namely \(-\eta(z-y)\) and the last term, are bounded by \(C\eta\omega\).
+
+Put \(w'=(Q-\eta I)w+(b_i m_i)_i,\ w(0)=0\). By Duhamel and the exact edge cancellation, divergences in (8) contribute at most \(C\omega^2\) times the left side of (7) to \(|y_o(T)-w_o(T)|\). The pin terms contribute at most \(C\omega^2/b_*\). The remaining source contributes at most \(C\omega h\) since the discounted survival integrates to \(h/\eta\). These estimates hold at every \(T\).
+
+Finally \(w\) increases componentwise, with
+\[
+       m-w(\infty)=\eta(\eta I-Q)^{-1}m\ge m_* h(\eta)
+\]
+componentwise, where \(m\) denotes the vector \(m(i)\) and \(h(\eta)\) the vector of clock probabilities. The readout discrepancy costs another \(C\omega^2\). This proves (6).
+
+\subsection*{4. Uniform criterion and examples}
+
+The target relaxation criterion follows from the bounds \(m_*s_o(T)\) and \(2s_o(T)\) of PROOF \S 2 and the inequalities
+\[
+ (1-e^{-1})s_o(1/\eta)\le h_o(\eta)\le\eta T+s_o(T).
+\]
+For the negative implication take \(\eta=\delta/(2\rho^2)\). In the stated larger coupling regime the subtracted term in (6) tends to zero uniformly even using \(h\le1\). Lack of uniform relaxation means \(\sup h_o(\eta)\) stays bounded below. For \(A<1\) one can increase the cap to \(\delta^{1/4}\) in this negative implication. For the positive direction use any fixed \(a\in(0,\min(A,1)]\), \(\omega=a\delta^{1/4}\). Equation (3) of PROOF holds with error scales \(\omega^2+\delta/\omega^2=O_a(\sqrt\delta)\) in the source and \(O_a(\sqrt\delta)\) on readout. This follows by the identical local correction with \(\delta=a^{-4}\omega^4\). Use slow time \(T=1/\sqrt\delta\), or physical time \(s=1/(a^2\delta)\), as in PROOF (4). The upper bound is \(C_a h_o(\sqrt\delta)\) since \(s_o(t)\ge e^{-t}\) implies \(h_o(\eta)\ge\eta/(1+\eta)\).
+
+For a fixed \(A>0\), take \(\rho=A\delta^{1/4}\) for small \(\delta\). Then \(\eta=\sqrt\delta/(2A^2)\) and \(\rho^2=2A^4\eta\). Rescaling the rate by a fixed factor changes \(h_o\) by at most a fixed factor, since it is the expectation of \(1-e^{-\eta\tau_{\rm kill}}\). Dividing (6) by \(h\), the error is bounded by
+\[
+ C_A\left[\rho+\frac{\eta}h+
+                \sqrt{\frac\eta h\log(2+h/\eta)}\right].
+\]
+It tends to zero when \(h/\eta\to\infty\).
+
+For examples take lattice cubes centered at the sole pin \(o\), all rates one. With \(Q_0\) the generator without killing and \(G_\eta=(\eta I-Q_0)^{-1}_{oo}\), the rank-one resolvent identity gives \(h_o(\eta)=1/(1+G_\eta)\). At fixed \(\eta\) this converges as the cube grows to the corresponding value for the full lattice. Couple the walks until the boundary and use dominated convergence in the discounted return integral. Fourier transformation on the full lattice gives
+\[
+ G_\eta=(2\pi)^{-d}\int_{[-\pi,\pi]^d}
+           \frac{dk}{\eta+2\sum_{j=1}^d(1-\cos k_j)}.
+\]
+The denominator is comparable to \(\eta+|k|^2\). Radial integration gives orders \(\eta^{-1/2},\log(2/\eta),1\) in dimensions one, two, and at least three respectively. Taking arbitrarily large finite cubes for each \(\eta\) gives the lower examples. The corresponding uniform upper bounds in low dimensions follow from PROOF \S 4. Thus bounded distance alone fails to give even target uniform relaxation in dimension three and above.
+
+\subsection*{5. A direct finite-time lower bound for the remaining scale}
+
+For a deterministic readout and time-dependent local errors, a two-choice final perturbation supplies a lower bound \(c_A\sqrt\delta\) on any graph. Here \(\rho=A\delta^{1/4}\) and \(\eta=\sqrt\delta/(2A^2)\) as above. During the final slow interval of fixed short length \(\ell\), replace only the measured spin at slow rate \(\eta\) by either \(+Z\) or \(-Z\) pure states. Use zero perturbation before the interval. Denote the two slow generators on the interval by \(D_\pm\), and the two replacement channels by \(R_\pm\). Equations (2) and the local norm bounds in PROOF give
+\[
+ \|A_o-Z_o\|\le C\omega,\qquad
+ \|D_\pm^* A_o\|\le C,\qquad
+ \|e^{tD_\pm^*}Z_o-Z_o\|\le C'(t+\omega).
+\]
+The last bound follows by integrating on \(A_o\) and applying contraction twice. Choose \(\ell>0\) small, then \(\delta\) small, so the last bound is below \(\min(1/2,m_*/2)\) for \(t\le\ell\). If the whole slow time is shorter than \(\ell\), even the clean evolution from the mixed state has bias at least \(m_*/2\). Otherwise
+\[
+ (R_+^*-R_-^*)e^{tD_+^*} Z_o\succeq I,\qquad 0\le t\le\ell ,
+\]
+because at zero this is \(2I\) and the map norm is at most two. Duhamel and unital positivity for \(D_-^*\) give a difference of at least \(\eta\ell\) between the two outputs from their common input. At least one absolute error is at least \(\eta\ell/2\). Together with (6) for \(h/\eta\) above a sufficiently large fixed constant this proves matching order \(h_o(\sqrt\delta)\) on every graph for the time-dependent class. The static noise proof of the all-dimensional uniform criterion did not use this last step.
+
+For the stronger static version see STATIC. It treats \(h_o(\eta)\le M\eta\) for any fixed \(M\), \(0<\omega^2\le C_*\eta\), using two time-independent system-only single-site reset choices. Its proof also permits common random readout times. Together the two proofs give a lower bound \(c_A h_o(\sqrt\delta)\) on \textbf{every} graph even for the static noise class. Use (6) above a fixed sufficiently large threshold \(M\) for \(h/\eta\), and STATIC below it, with \(C_*=2A^4\).
+
+\section*{3. Primitive Heisenberg Chain with System-Bond-Only Hamiltonian Errors}
+
+The obstruction in PROOF can use any computational-basis product input, in particular the all-zero state. It can also be implemented with errors confined to the system bonds. Here is a single model exhibiting both features.
+
+Use a chain of \(n\ge2\) qubits, Hamiltonian \(H=\sum_{j=1}^{n-1} S_{j,j+1}\), and one reset at site \(n\) at rate one to \(\sigma=(I+mX)/2\), with \(0<m<1\). Up to a constant and a choice of units, \(H\) is the homogeneous isotropic Heisenberg interaction. Take the four reset jumps in the real \(X\)-eigenbasis, as in PROOF \S 1. The measured spin is \(X_1\). The system starts in any state diagonal in the computational basis. The ancillas start in vacuum.
+
+The unique stationary state is the faithful product \(\sigma^{\otimes n}\), so the desired answer is \(m\). In fact it is invariant by direct substitution. In the stationary inner product the Hamiltonian part of the Heisenberg equation is skew-adjoint and the dissipative part is a negative orthogonal projection. A purely imaginary eigenmode \(A\) must therefore have the form \(A_0\otimes I_n\), and must satisfy \([H,A]=\lambda A\). The coefficients of the three traceless Pauli matrices at site \(n\) give
+\[
+                 [X_{n-1},A_0]=[Y_{n-1},A_0]=[Z_{n-1},A_0]=0
+\]
+by \(2S=I+X\otimes X+Y\otimes Y+Z\otimes Z\). Thus \(A_0\) acts trivially there as well. Continue along the chain to obtain only scalars. Boundedness of the semigroup excludes Jordan blocks on the imaginary axis, proving relaxation and uniqueness.
+
+There is no uniform envelope. Starting from the maximally mixed input, the chain without the reset stays maximally mixed. For the unreset Heisenberg evolution \(A(t)\) of \(X_1\), define \(c_j(t)\) as the supremum of \(\|[A(t),B_j]\|\) over one-site contractions. Differentiating the commutator, dropping the homogeneous commutator evolution by variation of constants, and using the Pauli expansion of each swap gives
+\[
+ c_j(t)\le 2\mathbf{1}_{j=1}+3\sum_{k\sim j}\int_0^t(c_j(s)+c_k(s))ds.
+\]
+Indeed the commutator of \(S_{jk}\) with \(B_j\) is a sum of three two-site products with factors of norm at most one. Iterating yields \(c_n(t)\le2\sum_{\ell\ge n-1}(12t)^\ell/\ell!\). Haar averaging unitaries at \(n\) gives a spin-independent approximation to \(A(t)\) within \(c_n(t)\). The reset dissipator vanishes on that approximation and has norm at most two. By Duhamel the change in the target expectation is at most \(2\int_0^t c_n(s)ds\), tending to zero as \(n\to\infty\) for each fixed \(t\).
+
+For the clean physical simulator the system Hamiltonian occurs as \(\omega^2 H\). The clean reduced system need not be real for this Hamiltonian. To obtain an exact all-time obstruction from the maximally mixed input, use axial symmetry about \(X\) as in PROOF \S 2. Rotate site \(j\) about \(Z\) by \((n-j)\pi/(2(n-1))\). Only the system Hamiltonian changes. The error has diamond norm at most \(\pi\omega^2/(n-1)\) on each bond and is identical on all bonds. The input is invariant under these rotations. The noisy \(X_1\) expectation is the clean expectation of a transverse \(Y_1\) spin, hence zero at all times from the maximally mixed input.
+
+For general computational-basis inputs use the two opposite twists. Since each twist preserves the input, the two resulting readouts are \(y(t)\) and \(-y(t)\), where \(y\) is the same clean transverse expectation. For any fixed time or any prescribed common distribution of times, at least one of the two static perturbations has absolute bias at least \(m\). This gives the same worst-case lower bound without assuming any symmetry of the clean trajectory.
+
+For the purely dissipative exchange model of PROOF, with all reset axes and the readout changed from \(Z\) to \(X\), one can use just one twist even for these general inputs. Indeed all jumps have real matrices. Changing phases of the individual ancillas makes the coupling Hamiltonian purely imaginary, preserving the vacuum and the damping. The clean master equation now preserves real density matrices. The reduced system state is real, so the transverse \(Y\) expectation vanishes at every time.
+
+\section*{4. Static Errors in the Bounded Discounted-Lifetime Regime}
+
+This supplements PROOF for the exchange and reset target in every fixed dimension. Use the same system, auxiliary jumps, initial vacuum and \(Q\). Write
+\[
+ s_i(t)=(e^{tQ}\mathbf{1})_i,\qquad
+ h_i=\eta\int_0^\infty e^{-\eta t}s_i(t)\,dt .
+\]
+All times below are slow times \(T=\omega^2 t_{\rm phys}\), except where physical time is specified.
+
+\textbf{Claim.} Fix \(M,C<\infty\). Assume \(h_o\le M\eta\), \(0<\omega^2\le C\eta\), and let \(\eta\downarrow0\). From the maximally mixed system, two static errors suffice for a worst-case bias at least \(c\eta\), uniformly over all these graphs and all prescribed readout times, including any common probability law of times. One can take \(c>0\) depending only on the fixed bounds. The two errors replace every system site, independently at physical rate \(\eta\omega^2\), by the \(+1\) or the \(-1\) eigenstate of \(Z\) respectively. Each local generator has diamond norm at most \(2\eta\omega^2\). When \(2\eta\omega^2\le\delta\) these are admissible. The lower bound is at least of order \(h_o\) in this regime.
+
+\subsection*{1. Uniform comparison on every fixed neighborhood}
+
+Write \(N_\pm\) for the sum of the single-site adjoint replacement generators at unit rate. For an observable \(B\) let \(A_B\) be the corrected observable of PROOF \S 3 with \(Z_i\) there replaced by \(B\). For any system Pauli string on at most \(k\) sites,
+\[
+ \frac{d}{dT}\langle A_B\rangle_\pm
+ =\langle {\cal L}^* B\rangle_\pm+\omega^2\langle V Z'_B\rangle_\pm
+                   +\eta\langle N_\pm A_B\rangle_\pm .               \tag{1}
+\]
+The locality proof in PROOF applies with \(s_*=k+4b\). All constants below are uniform for fixed \(k\). In physical time \(u\),
+\[
+ (\partial_u+2)\langle U_B\rangle_\pm
+   =\omega\langle VU_B\rangle_\pm+
+                   \eta\omega^2\langle N_\pm U_B\rangle_\pm.
+\]
+The initial value is zero, so \(|\langle U_B\rangle_\pm|\le C_k\omega\) at all times. In particular \(|\langle A_B-B\rangle_\pm|\le C_k\omega^2\).
+
+The target adjoint preserves the span of Pauli strings of degree at most \(k\). Its matrix on their expectation vectors has uniformly bounded absolute row sums. Each relevant swap permutes letters. Each reset replaces a nontrivial letter by its reset mean times identity. Those means lie in \([0,1]\). Thus the semigroup is substochastic on this list including the constant. Equivalently, follow at most \(k\) distinct letters backwards with the swap clocks until reset. A letter starting at \(i\) survives for time \(t\) with probability \(s_i(t)\). Acting on two expectation vectors from arbitrary system states, the row for \(B\) differs by at most
+\(2\sum_{i\in\operatorname{supp}B}s_i(t)\), since outcomes with all letters removed agree.
+
+Substitute the corrected expectation vector into the first term of (1). The forcing in every row is bounded by \(C_k'(\eta+\omega^2)\). On a final interval of length \(\ell\) the difference from the target evolution of the actual initial system vector on that interval is at most
+\[
+                   C_k''(\omega^2+\ell(\eta+\omega^2))
+\]
+by contraction. This argument does not restart the ancillas.
+
+For each fixed radius \(R\), \(h_i\le C_R M\eta\) within distance \(R\) of \(o\). Indeed the resolvent equation gives
+\(a_* h_j\le(\eta+2d+1)h_i\) on neighbors. Set \(\ell_0=\eta^{-1/2}\). Then
+\(s_i(\ell_0)\le h_i/(1-e^{-\eta \ell_0})=O_R(\sqrt\eta)\).
+For \(T\le\ell_0\) compare both trajectories to the target with the same input. Otherwise use just their last \(\ell_0\) units and the survival comparison above. It follows that for any bounded system observable on a fixed neighborhood, the two expectations differ by \(O_R(\sqrt\eta)\) uniformly over \textbf{all} times. Finite Pauli expansion suffices.
+
+This also holds for bounded joint local observables. For each ancilla excitation projection \(n_j\), the adjoint damping gives \(-4n_j\), and the coupling contributes at most \(2\omega\sqrt{\langle n_j\rangle}\) in expectation by Cauchy--Schwarz. Replacements leave \(n_j\) unchanged. Starting in vacuum gives \(\langle n_j\rangle\le\omega^2/4\). Projecting a fixed finite set of ancillas onto vacuum changes bounded expectations by \(O_R(\omega)\), by the union bound and Cauchy--Schwarz on the off-diagonal blocks. The projected observable, with the vacuum block lifted by identities, is a system observable.
+
+Write \(y_i^\pm=\langle A_{Z_i}\rangle_\pm\), \(z_i^\pm=\langle Z_i\rangle_\pm\) and \(u_i^\pm=(y_i^\pm-z_i^\pm)/\omega^2\). These \(u_i^\pm\) are bounded everywhere. Their differences tend to zero on each fixed neighborhood, uniformly in time. For the term \(\langle U_{Z_i}\rangle/\omega\) use its physical-time equation above, divided by \(\omega\). The forcing difference is \(O_R(\sqrt\eta+\omega\eta)\) by the joint-observable estimate and the initial difference is zero. All other terms follow directly.
+
+\subsection*{2. Localization of the integrated gradient}
+
+Put \(p_i(t)=(e^{t(Q-\eta I)})_{oi}\) and \(f_i(t)=(b_i+\eta)p_i(t)\). These give the transient mass and joint density of stopping place and time for the killed walk. The mean stopping time is \(h_o/\eta\le M\). The expected graph distance from \(o\) at stopping is at most \(2dM\), by the jump count. Let \(H=-\sum_i p_i\log p_i\) and
+\[
+ D(t)=\sum_{ij\ {\rm edge}} a_{ij}
+        (p_i-p_j)(\log p_i-\log p_j)
+\]
+with edges counted once. For \(t>0\),
+\(H'=D+\sum_i f_i(1+\log p_i)\).
+As \(H(\infty)=0\), \(H\ge0\) and \(b_i+\eta\le2\), we get
+\[
+ \int_L^\infty D(t)\,dt\le
+          \sum_i\int_L^\infty f_i\log(2/f_i)\,dt .                  \tag{2}
+\]
+The possible endpoint at zero follows by continuity of entropy.
+
+The right side is bounded uniformly and tends uniformly to zero as \(L\to\infty\). Indeed with \(r_i=\operatorname{dist}(i,o)\), the reference density proportional to \((1+t+r_i)^{-d-2}\) has bounded normalizing integral on these graphs by polynomial ball volume. One can instead use ambient lattice distance for the same conclusion. For the graph distance, summing on dyadic shells gives this bound directly. If \(m=\sum_i\int_L^\infty f_i\), relative entropy and Jensen bound the right side by
+\[
+ m\left(C_d+\log(1/m)+(d+2)\log(1+(1+2d)M/m)\right).
+\]
+Use \(m\le M/L\) on the tail.
+
+By \((x-y)\log(x/y)\ge2(x-y)^2/(x+y)\), Cauchy--Schwarz and \(\int \sum p_i\le M\), the measures
+\[
+ (p_i(t)\,dt)_i,\qquad
+ (b_i p_i(t)\,dt)_i,\qquad
+ (a_{ij}|p_i(t)-p_j(t)|\,dt)_{ij}
+\]
+have bounded mass. The second and third have uniformly vanishing time tails, by (2) and the corresponding stopping probability. On any bounded time interval their spatial tails vanish uniformly by domination of the jump count by a rate \(2d\) Poisson process. We do \textbf{not} need uniform tail decay for the first measure.
+
+\subsection*{3. Readout separation}
+
+Let \(\Delta\) denote the positive-replacement trajectory minus the negative one. In (1) with \(B=Z_i\),
+\[
+ N_\pm Z_i=\pm I-Z_i,\qquad
+ \|N_\pm(A_{Z_i}-Z_i)\|\le C'\omega.
+\]
+Also \(VZ'_{Z_i}\) is obtained by a common linear map applied to the initial commutator \(VZ_i\). Split this initial commutator according to physical terms. The two endpoints of a swap edge give opposite terms because the swap preserves \(Z_i+Z_j\). Reset terms are supported at reset sites. The subsequent maps preserve the opposite signs and the resulting summands have bounded norm and support within a fixed radius of that edge or site. Use the positive lower bounds \(a_*,b_*\) to factor out \(a_{ij},b_i\). Consequently (1) gives
+\[
+ \partial_T\Delta y_i=((Q-\eta I)\Delta y)_i+2\eta+
+ \omega^2\left(\sum_{j\sim i}a_{ij}F_{ij}+b_i g_i\right)+e_i,
+ \qquad |e_i|\le C'(\eta\omega+\eta\omega^2).                       \tag{3}
+\]
+Here \(F_{ij}=-F_{ji}\). Include \(-Q\Delta u\) inside the parentheses and absorb \(+\eta\omega^2\Delta u\) into \(e\). All \(F,g\) are uniformly bounded and tend to zero uniformly in time on fixed neighborhoods, by \S 1.
+
+The initial difference vanishes. Integrate (3) against \(p\). Antisymmetry pairs \(F\) with the edge gradient. By \S 2 the integral of the parenthesis is \(o(1)\), uniformly over the upper integration limit, by cutting to a fixed space-time box and then taking the local limit. The contribution from \(e\) is \(o(\eta)\) by bounded total lifetime. Returning to the actual spins costs \(\omega^2\Delta u_o=o(\eta)\). We conclude that
+\[
+       \Delta z_o(T)=2\eta\int_0^T e^{-\eta t}s_o(t)\,dt+o(\eta)
+                \qquad\text{uniformly for all }T\ge0.                \tag{4}
+\]
+
+Since \(b_i\le1\), the integral is at least \(e^{-2}\min(T,1)\). A common law of readout times with \(\mathbb E\min(T,1)\ge m_*/4\) thus gives a separation at least \(e^{-2}m_*\eta/4\) for small \(\eta\). At least one bias is at least half that. For smaller truncated mean, the mixed input and the comparison in \S 1 for \(T\le1\) give \(|z_o^\pm(T)|\le T+O(\eta)\), by the probability of a target reset. Using the norm bound one after time one gives absolute average at most \(m_*/4+O(\eta)\), separated from the target. This proves the claim for fixed and randomized readouts, with just two time-independent single-site noise choices.
+\section*{References}
+\begin{itemize}
+\item Accuracy Guarantees and Quantum Advantage in Analog Open Quantum Simulation with and without Noise, \emph{Phys. Rev. X} \textbf{15}, 021017 (2025), \url{https://doi.org/10.1103/physrevx.15.021017}.
+\item Mortimer et al., \url{https://arxiv.org/abs/2410.13646} (2025).
+\item \url{https://arxiv.org/abs/2404.11081} (2024); \url{https://arxiv.org/abs/2601.06256} (2026); \url{https://arxiv.org/abs/2602.06487} (2026); \url{https://arxiv.org/abs/2608.28451} (2026).
+\item OpenPhysics Commons Issue \#6462, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/6462}.
+\end{itemize}
+\end{document}
